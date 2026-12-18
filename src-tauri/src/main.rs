@@ -101,7 +101,7 @@ fn open_link(which: String) {
 
 const REPO: &str = "https://github.com/Threel1ne/sill";
 /// Where the "Leave a tip" buttons go.
-const TIP: &str = "https://github.com/sponsors/Threel1ne";
+const TIP: &str = "https://ko-fi.com/thx33lines";
 
 #[tauri::command]
 fn set_config(shared: S, config: Config) {

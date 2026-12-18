@@ -11,7 +11,7 @@
         precise: false, holdPointer: true, requireKey: 'none', hud: true, hudPosition: 'bottom',
         accent: 'ember', autostart: false,
       },
-      version: '0.2.0', brightness: true, touchpad: true,
+      version: '0.2.1', brightness: true, touchpad: true,
       plugins: [
         { id: 'browser', name: 'Browser', version: '1.0.0', author: 'S3DLAB INNOVATION', description: 'Zoom, go back and forward, and manage tabs in any browser.',
           actions: [
@@ -31,7 +31,7 @@
       cmd === 'get_state' ? structuredClone(mock.state)
         : cmd === 'set_config' ? (mock.state.config = args.config)
         : cmd === 'reload_plugins' ? structuredClone(mock.state.plugins)
-        : cmd === 'open_link' ? window.open({ github: 'https://github.com/Threel1ne/sill', tip: 'https://github.com/sponsors/Threel1ne', plugins: 'https://github.com/Threel1ne/sill/tree/main/plugins#readme' }[args.which], '_blank')
+        : cmd === 'open_link' ? window.open({ github: 'https://github.com/Threel1ne/sill', tip: 'https://ko-fi.com/thx33lines', plugins: 'https://github.com/Threel1ne/sill/tree/main/plugins#readme' }[args.which], '_blank')
         : null,
     listen: async () => {},
   };

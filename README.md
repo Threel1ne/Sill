@@ -65,7 +65,7 @@ Sill comes with three plugins: **Browser**, **Windows tools** and **Quick links*
 Sill is free and open source, and always will be. If it saves you a reach for the keyboard:
 
 - ⭐ **Star this repo.** It helps other people find Sill.
-- 💛 **[Leave a tip](https://github.com/sponsors/Threel1ne).** Tips pay for the time that goes into new features.
+- 💛 **[Leave a tip](https://ko-fi.com/thx33lines).** Tips on Ko-fi pay for the time that goes into new features.
 - 🧩 **Make a plugin** and share it.
 - 🐛 **[Report a bug](https://github.com/Threel1ne/sill/issues)**, especially if your touchpad doesn't work. Say which laptop you have.
 
