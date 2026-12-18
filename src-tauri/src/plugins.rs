@@ -85,6 +85,9 @@ pub struct Step {
 }
 
 pub fn folder() -> PathBuf {
+    if let Some(dir) = crate::package::local_folder() {
+        return dir.join("plugins");
+    }
     let base = std::env::var("APPDATA").unwrap_or_else(|_| ".".into());
     PathBuf::from(base).join("Sill").join("plugins")
 }

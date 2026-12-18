@@ -5,6 +5,7 @@ mod brightness;
 mod config;
 mod engine;
 mod hud;
+mod package;
 mod plugins;
 mod system;
 mod touchpad;
@@ -196,7 +197,7 @@ fn main() {
     if !system::single_instance() {
         return;
     }
-    let hidden = std::env::args().any(|a| a == "--hidden");
+    let hidden = std::env::args().any(|a| a == "--hidden") || package::launched_at_startup();
 
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![get_state, set_config, preview_hud, hide_main, minimize_main, quit, reload_plugins, open_plugins_folder, open_link])

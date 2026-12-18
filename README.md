@@ -85,6 +85,8 @@ If the project lives in a very long folder path, set `CARGO_TARGET_DIR` to a sho
 
 To make an installer: `cargo install tauri-cli --version "^2"` then `cargo tauri build`.
 
+To make the Microsoft Store package (`.msix`), see [packaging/msix/STORE.md](packaging/msix/STORE.md).
+
 ## How it works
 
 | File | Job |
@@ -95,6 +97,8 @@ To make an installer: `cargo install tauri-cli --version "^2"` then `cargo tauri
 | `src-tauri/src/brightness.rs` | WMI brightness for laptop panels, DDC/CI fallback for monitors, on its own thread |
 | `src-tauri/src/hud.rs` | Click-through, never-focused overlay window |
 | `src-tauri/src/plugins.rs` | Loads `plugin.json` files and runs their shortcuts and launches |
+| `src-tauri/src/package.rs` | What changes when Sill runs as a Microsoft Store package (startup task, plugins folder) |
+| `packaging/msix/` | The Store package: manifest, icons, `build-msix.ps1` and the submission guide |
 | `ui/` | Settings window (`index.html`) and HUD (`hud.html`) |
 | `plugins/` | Bundled plugins and the plugin guide |
 | `website/` | The Sill website |

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacy · Sill</title>
+  <meta name="description" content="Sill's privacy policy. Sill collects no data and makes no network connections." />
+  <meta name="theme-color" content="#0b0a09" />
+  <link rel="canonical" href="https://sill.s3dlab.com/privacy/" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23131211'/%3E%3Cpath d='M9 19a7 7 0 0 1 14 0z' fill='%23ff6a2b'/%3E%3Crect x='5' y='19.5' width='22' height='2.6' rx='1.3' fill='%23fbe9d2'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/instrument-sans@5/400.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/instrument-sans@5/600.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/500.css" />
+  <link rel="stylesheet" href="../style.css" />
+  <style>
+    .doc { position: relative; z-index: 1; max-width: 720px; margin: 0 auto; padding: 120px clamp(20px, 5vw, 40px) 80px; }
+    .doc .eyebrow { color: var(--ink-3); font: 500 12px/1 var(--mono); letter-spacing: 0.22em; text-transform: uppercase; }
+    .doc h1 { margin: 18px 0 10px; font-size: clamp(40px, 7vw, 64px); }
+    .doc .updated { color: var(--ink-3); font: 500 13px/1.4 var(--mono); margin-bottom: 44px; }
+    .doc .lead { font-size: 21px; line-height: 1.5; color: var(--ink); margin-bottom: 40px; }
+    .doc h2 { font-size: 24px; letter-spacing: -0.02em; line-height: 1.2; margin: 40px 0 12px; }
+    .doc p, .doc li { color: var(--ink-2); }
+    .doc ul { padding-left: 1.2em; margin: 0; }
+    .doc li { margin: 6px 0; }
+    .doc p + p { margin-top: 12px; }
+    .doc a { color: var(--a2); text-decoration: underline; text-underline-offset: 3px; }
+    .doc code { font: 500 0.88em var(--mono); color: var(--ink); }
+    .back { position: fixed; top: 22px; left: clamp(20px, 4vw, 52px); z-index: 2; display: flex; align-items: center; gap: 10px; font-weight: 600; }
+    .back svg { width: 28px; height: 28px; }
+  </style>
+</head>
+<body>
+  <div class="glow" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <a class="back" href="../" aria-label="Sill home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1a1816" /><path d="M9 19a7 7 0 0 1 14 0z" fill="#ff6a2b" /><rect x="5" y="19.5" width="22" height="2.6" rx="1.3" fill="#fbe9d2" /></svg>
+    <span>Sill</span>
+  </a>
+
+  <main class="doc">
+    <p class="eyebrow">Privacy policy</p>
+    <h1>Sill keeps to itself.</h1>
+    <p class="updated">Last updated 18 December 2026</p>
+
+    <p class="lead">Sill collects no personal data, sends nothing over the internet and has no accounts, ads, analytics or tracking.</p>
+
+    <h2>What Sill reads</h2>
+    <p>To work, Sill reads where your fingers are on the touchpad while it runs. It uses those positions on the spot to change the volume or brightness or to run the action you picked, and then forgets them. Touch positions are never saved or sent anywhere.</p>
+
+    <h2>What Sill stores on your PC</h2>
+    <ul>
+      <li>Your settings, in a small file on your PC (<code>config.json</code>).</li>
+      <li>Plugins, which are files you add yourself.</li>
+    </ul>
+    <p>Both stay on your PC. Uninstalling the Microsoft Store version removes them. With the portable <code>Sill.exe</code>, delete the <code>%APPDATA%\Sill</code> folder to remove them.</p>
+
+    <h2>Network</h2>
+    <p>Sill makes no network connections. The only exceptions are links you click yourself, such as "Star on GitHub" or "Leave a tip", which open in your web browser. From then on, that website's own privacy policy applies.</p>
+
+    <h2>Microsoft Store</h2>
+    <p>If you install Sill from the Microsoft Store, Microsoft handles the download and updates and may collect data under the <a href="https://privacy.microsoft.com/privacystatement" target="_blank" rel="noopener">Microsoft Privacy Statement</a>. S3DLAB INNOVATION may see the aggregate, anonymous install and crash numbers that Partner Center shows to every Store developer.</p>
+
+    <h2>This website</h2>
+    <p>sill.s3dlab.com is hosted on GitHub Pages and loads fonts and 3D code from jsDelivr. Those services may log your IP address and browser details, as most web servers do. The site has no cookies, analytics or trackers of its own.</p>
+
+    <h2>Children</h2>
+    <p>Sill collects no data from anyone, including children.</p>
+
+    <h2>Changes</h2>
+    <p>If this policy changes, the new version will appear on this page with a new date. Its history is public in the <a href="https://github.com/Threel1ne/Sill/commits/main/website/privacy/index.html" target="_blank" rel="noopener">source repository</a>.</p>
+
+    <h2>Contact</h2>
+    <p>Questions? Open an issue at <a href="https://github.com/Threel1ne/Sill/issues" target="_blank" rel="noopener">github.com/Threel1ne/Sill/issues</a>.</p>
+  </main>
+
+  <footer class="foot">
+    <p>© 2026 S3DLAB INNOVATION · <a class="foot-link" href="https://github.com/Threel1ne/sill/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a> · <a class="foot-link" href="../">Home</a></p>
+  </footer>
+</body>
+</html>

@@ -118,6 +118,11 @@ const RUN_KEY: windows::core::PCWSTR = w!("Software\\Microsoft\\Windows\\Current
 const RUN_NAME: windows::core::PCWSTR = w!("Sill");
 
 pub fn set_autostart(on: bool) {
+    if crate::package::is_packaged() {
+        // Off the UI thread: turning the task on waits for Windows.
+        std::thread::spawn(move || crate::package::set_startup(on));
+        return;
+    }
     unsafe {
         if on {
             let Ok(exe) = std::env::current_exe() else { return };
@@ -138,6 +143,9 @@ pub fn set_autostart(on: bool) {
 }
 
 pub fn autostart_enabled() -> bool {
+    if crate::package::is_packaged() {
+        return crate::package::startup_enabled();
+    }
     unsafe { RegGetValueW(HKEY_CURRENT_USER, RUN_KEY, RUN_NAME, RRF_RT_REG_SZ, None, None, None) == ERROR_SUCCESS }
 }
 
