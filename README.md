@@ -9,7 +9,7 @@ Slide the right edge for volume, the left for brightness, swipe the bottom for t
 For Windows 10 and 11 laptops with a Precision Touchpad.
 
 [**Download for Windows**](https://github.com/Threel1ne/sill/releases/latest) ·
-[Website](https://threel1ne.github.io/Sill/) ·
+[Website](https://sill.s3dlab.com/) ·
 [Plugins](plugins#readme) ·
 [Support Sill](#support-sill)
 
