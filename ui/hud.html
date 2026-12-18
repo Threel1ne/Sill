@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Sill HUD</title>
+  <style>
+    :root {
+      --mono: "Cascadia Mono", "Cascadia Code", Consolas, monospace;
+      --text: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+      --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+      --a1: #ff7a3d; --a2: #ffc46b; --rgb: 255, 122, 61;
+    }
+    [data-accent="tide"]  { --a1: #2fb8ff; --a2: #8ef0d6; --rgb: 47, 184, 255; }
+    [data-accent="moss"]  { --a1: #7fcf4f; --a2: #e1f56d; --rgb: 127, 207, 79; }
+    [data-accent="bloom"] { --a1: #ff4f86; --a2: #ffb36b; --rgb: 255, 79, 134; }
+    [data-accent="frost"] { --a1: #b9c6d8; --a2: #ffffff; --rgb: 205, 216, 232; }
+
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+      user-select: none;
+    }
+    body { display: grid; place-items: center; font: 13px var(--text); color: #efede9; }
+
+    .hud {
+      position: relative;
+      display: grid;
+      grid-template-columns: 40px 1fr auto;
+      align-items: center;
+      gap: 14px;
+      width: 340px;
+      height: 64px;
+      padding: 0 18px 0 12px;
+      border-radius: 22px;
+      background:
+        radial-gradient(120px 80px at 30px 50%, rgba(var(--rgb), 0.22), transparent 70%),
+        linear-gradient(180deg, rgba(34, 35, 40, 0.96), rgba(17, 18, 21, 0.97));
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+        0 18px 40px -10px rgba(0, 0, 0, 0.7),
+        0 4px 12px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      transform: translateY(12px) scale(0.94);
+      filter: blur(6px);
+      transition: opacity 0.22s var(--ease), transform 0.32s var(--ease), filter 0.25s var(--ease);
+    }
+    .hud.show { opacity: 1; transform: none; filter: none; }
+
+    .ico {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border-radius: 13px;
+      color: #1a120b;
+      background: linear-gradient(135deg, var(--a2), var(--a1));
+      box-shadow: 0 6px 18px -6px rgba(var(--rgb), 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    .ico svg { width: 21px; height: 21px; stroke-width: 1.9; }
+    .hud.muted .ico { background: #3a3a3e; color: #bdbab4; box-shadow: none; }
+
+    .mid { min-width: 0; }
+    .top { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+    .label { font-weight: 600; font-size: 13px; letter-spacing: -0.005em; white-space: nowrap; }
+    .tag {
+      font: 500 9.5px/1 var(--mono);
+      letter-spacing: 0.14em;
+      padding: 3px 6px;
+      border-radius: 5px;
+      color: var(--a2);
+      background: rgba(var(--rgb), 0.14);
+      display: none;
+    }
+    .hud.fine .tag { display: inline-block; }
+
+    .bar { display: flex; gap: 3px; height: 7px; }
+    .bar i {
+      position: relative;
+      flex: 1;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.09);
+      overflow: hidden;
+    }
+    .bar i::after {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: var(--fill, 0%);
+      background: linear-gradient(90deg, var(--a1), var(--a2));
+      background-size: 220px 100%;
+      background-position: var(--bp, 0) 0;
+      transition: width 0.12s var(--ease);
+    }
+    .bar i.tip { box-shadow: 0 0 10px rgba(var(--rgb), 0.9); }
+    .hud.muted .bar i::after { background: #5a5a5e; }
+    .hud.muted .bar i.tip { box-shadow: none; }
+
+    .val {
+      min-width: 38px;
+      text-align: right;
+      font: 600 19px/1 var(--mono);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+    .val.bump { animation: bump 0.18s var(--ease); }
+    @keyframes bump { 50% { transform: translateY(-2px); color: var(--a2); } }
+    .hud.muted .val { color: #8b8984; text-decoration: line-through; text-decoration-thickness: 1.5px; }
+
+    /* action mode: icon + label only */
+    .hud.action { grid-template-columns: 40px 1fr; width: auto; min-width: 220px; padding-right: 24px; }
+    .hud.action .top { margin: 0; }
+    .hud.action .label { font-size: 14px; }
+    .hud.action .bar, .hud.action .val { display: none; }
+    .hud.action .ico svg { animation: nudge 0.45s var(--ease); }
+    @keyframes nudge { from { transform: translateX(-5px); opacity: 0.2; } }
+  </style>
+</head>
+<body>
+  <div class="hud" id="hud">
+    <div class="ico" id="ico"></div>
+    <div class="mid">
+      <div class="top"><span class="label" id="label">Volume</span><span class="tag">FINE</span></div>
+      <div class="bar" id="bar"></div>
+    </div>
+    <div class="val" id="val">0</div>
+  </div>
+
+  <script src="icons.js"></script>
+  <script>
+    (() => {
+      const SEGS = 20;
+      const hud = document.getElementById('hud');
+      const bar = document.getElementById('bar');
+      const val = document.getElementById('val');
+      const ico = document.getElementById('ico');
+      const label = document.getElementById('label');
+      for (let i = 0; i < SEGS; i++) {
+        const s = document.createElement('i');
+        s.style.setProperty('--bp', `${-i * 11}px`);
+        bar.appendChild(s);
+      }
+      const segs = [...bar.children];
+      let shown = null;
+
+      function level(p) {
+        const v = Math.max(0, Math.min(100, p.value));
+        const per = 100 / SEGS;
+        const last = Math.ceil(v / per) - 1;
+        segs.forEach((s, i) => {
+          const fill = Math.max(0, Math.min(1, (v - i * per) / per));
+          s.style.setProperty('--fill', `${fill * 100}%`);
+          s.classList.toggle('tip', i === last);
+        });
+        const name = p.kind === 'volume'
+          ? (p.muted ? 'mute' : v < 40 ? 'volLow' : 'volume')
+          : (v < 35 ? 'dim' : 'brightness');
+        ico.innerHTML = icon(name);
+        label.textContent = p.kind === 'volume' ? (p.muted ? 'Muted' : 'Volume') : 'Brightness';
+        if (shown !== v) {
+          val.textContent = v;
+          val.classList.remove('bump');
+          void val.offsetWidth;
+          val.classList.add('bump');
+          shown = v;
+        }
+        hud.classList.toggle('muted', !!p.muted);
+        hud.classList.toggle('fine', !!p.fine);
+        hud.classList.remove('action');
+      }
+
+      function action(p) {
+        ico.innerHTML = icon(p.icon || 'next');
+        label.textContent = p.label || '';
+        hud.classList.remove('muted', 'fine');
+        hud.classList.add('action');
+        shown = null;
+      }
+
+      function show(p) {
+        document.documentElement.dataset.accent = p.accent || 'ember';
+        if (p.kind === 'action') action(p);
+        else level(p);
+        hud.classList.add('show');
+      }
+
+      const T = window.__TAURI__;
+      if (T) {
+        T.event.listen('hud', (e) => show(e.payload));
+        T.event.listen('hud-hide', () => hud.classList.remove('show'));
+      } else {
+        // Browser preview
+        document.body.style.background = '#2a2b30';
+        let v = 20;
+        setInterval(() => { v = (v + 4) % 104; show({ kind: 'volume', value: v, accent: 'ember' }); }, 400);
+      }
+    })();
+  </script>
+</body>
+</html>

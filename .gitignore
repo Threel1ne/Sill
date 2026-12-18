@@ -1,0 +1,14 @@
+# Rust build output
+target/
+src-tauri/target/
+src-tauri/gen/schemas/
+
+# Release builds are attached to GitHub releases, not committed
+dist/
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+Desktop.ini

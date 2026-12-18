@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Sill</title>
+  <link rel="stylesheet" href="app.css" />
+</head>
+<body data-accent="ember">
+  <div class="light" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="titlebar" data-tauri-drag-region>
+    <div class="brand" data-tauri-drag-region>
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+        <defs>
+          <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="var(--a2)" />
+            <stop offset="1" stop-color="var(--a1)" />
+          </linearGradient>
+        </defs>
+        <path d="M9 19a7 7 0 0 1 14 0z" fill="url(#sun)" />
+        <rect x="5" y="19.5" width="22" height="2.6" rx="1.3" fill="#fbe9d2" />
+      </svg>
+      <span class="word" data-tauri-drag-region>sill</span>
+      <span class="tagline mono" data-tauri-drag-region>touchpad edges, turned into controls</span>
+    </div>
+    <div class="tb-right">
+      <button class="power" id="power" data-action="power" title="Pause or resume Sill">
+        <span class="led"></span><span class="power-text mono">On</span>
+      </button>
+      <button class="tb-btn" data-action="minimize" title="Minimize"></button>
+      <button class="tb-btn close" data-action="close" title="Close to tray"></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="stage">
+      <div class="pad-wrap" id="padWrap">
+        <button class="chip chip-left" data-select="left"></button>
+        <button class="chip chip-right" data-select="right"></button>
+        <button class="chip chip-top" data-select="top"></button>
+        <button class="chip chip-bottom" data-select="bottom"></button>
+
+        <div class="pad" id="pad">
+          <div class="pad-sheen"></div>
+          <canvas id="trail"></canvas>
+          <button class="edge side left" data-select="left"><i class="rail"></i></button>
+          <button class="edge side right" data-select="right"><i class="rail"></i></button>
+          <button class="edge flat top" data-select="top"><i class="rail"></i></button>
+          <button class="edge flat bottom" data-select="bottom"><i class="rail"></i></button>
+          <button class="corner tl" data-select="tl"><i></i></button>
+          <button class="corner tr" data-select="tr"><i></i></button>
+          <button class="corner bl" data-select="bl"><i></i></button>
+          <button class="corner br" data-select="br"><i></i></button>
+        </div>
+      </div>
+      <p class="hint mono" id="hint">Put a finger on your touchpad. Sill shows it here.</p>
+    </section>
+
+    <aside class="panel">
+      <nav class="tabs" id="tabs">
+        <button data-tab="gestures" class="on">Gestures</button>
+        <button data-tab="feel">Feel</button>
+        <button data-tab="look">Look</button>
+        <button data-tab="plugins">Plugins</button>
+        <button data-tab="system">System</button>
+        <span class="tab-ink" id="tabInk"></span>
+      </nav>
+      <div class="view" id="view"></div>
+    </aside>
+  </main>
+
+  <script src="icons.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

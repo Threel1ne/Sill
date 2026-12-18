@@ -1,0 +1,44 @@
+{
+  "id": "browser",
+  "name": "Browser",
+  "version": "1.0.0",
+  "author": "S3DLAB INNOVATION",
+  "description": "Zoom, go back and forward, and manage tabs in any browser.",
+  "actions": [
+    {
+      "id": "zoom",
+      "name": "Zoom",
+      "icon": "zoom",
+      "description": "Slide up to zoom in, down to zoom out.",
+      "every": 3,
+      "up": { "keys": "ctrl+=", "label": "Zoom in" },
+      "down": { "keys": "ctrl+-", "label": "Zoom out" }
+    },
+    {
+      "id": "history",
+      "name": "Back & forward",
+      "icon": "swap",
+      "description": "Swipe left to go back a page, right to go forward.",
+      "forward": { "keys": "alt+right", "label": "Forward" },
+      "back": { "keys": "alt+left", "label": "Back" }
+    },
+    {
+      "id": "reopen-tab",
+      "name": "Reopen closed tab",
+      "icon": "tabs",
+      "run": { "keys": "ctrl+shift+t" }
+    },
+    {
+      "id": "new-tab",
+      "name": "New tab",
+      "icon": "plus",
+      "run": { "keys": "ctrl+t" }
+    },
+    {
+      "id": "close-tab",
+      "name": "Close tab",
+      "icon": "close",
+      "run": { "keys": "ctrl+w" }
+    }
+  ]
+}

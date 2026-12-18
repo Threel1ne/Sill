@@ -1,0 +1,57 @@
+{
+  "id": "windows-tools",
+  "name": "Windows tools",
+  "version": "1.0.0",
+  "author": "S3DLAB INNOVATION",
+  "description": "Clipboard history, emoji, mic, window snapping and more.",
+  "actions": [
+    {
+      "id": "clipboard",
+      "name": "Clipboard history",
+      "icon": "clipboard",
+      "run": { "keys": "win+v" }
+    },
+    {
+      "id": "emoji",
+      "name": "Emoji",
+      "icon": "emoji",
+      "run": { "keys": "win+." }
+    },
+    {
+      "id": "mic",
+      "name": "Mic on / off",
+      "icon": "mic",
+      "description": "Works in apps that support the Windows mic shortcut.",
+      "run": { "keys": "win+alt+k" }
+    },
+    {
+      "id": "calculator",
+      "name": "Calculator",
+      "icon": "calc",
+      "run": { "open": "calc.exe" }
+    },
+    {
+      "id": "settings",
+      "name": "Settings",
+      "icon": "settings",
+      "run": { "keys": "win+i" }
+    },
+    {
+      "id": "snap",
+      "name": "Snap window",
+      "icon": "desktops",
+      "description": "Swipe to snap the window to the left or right half.",
+      "forward": { "keys": "win+right", "label": "Snap right" },
+      "back": { "keys": "win+left", "label": "Snap left" }
+    },
+    {
+      "id": "window-size",
+      "name": "Window size",
+      "icon": "desktops",
+      "description": "Slide up to maximise the window, down to restore or minimise.",
+      "every": 8,
+      "up": { "keys": "win+up", "label": "Bigger" },
+      "down": { "keys": "win+down", "label": "Smaller" }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "quick-links",
+  "name": "Quick links",
+  "version": "1.0.0",
+  "author": "S3DLAB INNOVATION",
+  "description": "Open folders, apps and websites. Copy this one to make your own.",
+  "actions": [
+    {
+      "id": "downloads",
+      "name": "Downloads",
+      "icon": "explorer",
+      "run": { "open": "%USERPROFILE%\\Downloads" }
+    },
+    {
+      "id": "notepad",
+      "name": "Notepad",
+      "icon": "edit",
+      "run": { "open": "notepad.exe" }
+    },
+    {
+      "id": "sill-github",
+      "name": "Sill on GitHub",
+      "icon": "star",
+      "run": { "open": "https://github.com/Threel1ne/sill" }
+    }
+  ]
+}
