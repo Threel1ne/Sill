@@ -1,6 +1,6 @@
 [package]
 name = "sill"
-version = "0.2.1"
+version = "0.2.2"
 description = "Your touchpad's edges, turned into controls."
 authors = ["S3DLAB INNOVATION"]
 license = "MIT"
