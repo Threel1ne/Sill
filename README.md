@@ -13,6 +13,8 @@ For Windows 10 and 11 laptops with a Precision Touchpad.
 [Plugins](plugins#readme) ·
 [Support Sill](#support-sill)
 
+<a href="https://apps.microsoft.com/detail/9N3Z40S87WP4?mode=direct"><img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200" alt="Get it from Microsoft"></a>
+
 [![License: MIT](https://img.shields.io/badge/license-MIT-ff6a2b)](LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/Threel1ne/sill?color=ffb057)](https://github.com/Threel1ne/sill/releases/latest)
 [![Stars](https://img.shields.io/github/stars/Threel1ne/sill?style=flat&color=ffe0b8)](https://github.com/Threel1ne/sill/stargazers)
@@ -38,6 +40,10 @@ For Windows 10 and 11 laptops with a Precision Touchpad.
 - Runs in the tray, starts with Windows if you want, and never touches the network.
 
 ## Install
+
+**From the Microsoft Store:** get [Sill Touchpad](https://apps.microsoft.com/detail/9N3Z40S87WP4) and it installs and updates like any Store app, with no SmartScreen warning.
+
+**Or download it yourself:**
 
 1. Download `Sill.exe` from the [latest release](https://github.com/Threel1ne/sill/releases/latest).
 2. Run it. Windows SmartScreen may warn you because the app isn't signed yet: choose **More info → Run anyway**.
