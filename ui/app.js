@@ -294,6 +294,8 @@
   document.addEventListener('click', (e) => {
     const el = e.target.closest('[data-select],[data-assign],[data-set],[data-toggle],[data-tab],[data-action],[data-preview],[data-link]');
     if (!el) return;
+    // Still waiting for the backend: only the window buttons work yet.
+    if (!S && !['close', 'minimize', 'quit'].includes(el.dataset.action)) return;
     const d = el.dataset;
     if (d.select) {
       selected = d.select;
@@ -443,8 +445,23 @@
 
   // ------------------------------------------------------------ boot
 
+  // The window can finish loading before Sill's backend is ready to answer
+  // (on a warm start the page wins the race), so the first get_state may fail.
+  // Keep asking until it answers instead of leaving the panel empty.
+  async function loadState() {
+    for (let tries = 0; ; tries++) {
+      try {
+        const s = await invoke('get_state');
+        if (s && s.config) return s;
+      } catch (err) {
+        if (tries === 0) console.warn('Sill: backend not ready yet, retrying', err);
+      }
+      await new Promise((r) => setTimeout(r, tries < 40 ? 100 : 1000));
+    }
+  }
+
   async function boot() {
-    S = await invoke('get_state');
+    S = await loadState();
     paint();
     size();
     requestAnimationFrame(frame);
@@ -468,7 +485,7 @@
       paint();
     });
     setInterval(async () => {
-      const s = await invoke('get_state');
+      const s = await invoke('get_state').catch(() => null);
       if (s && (s.touchpad !== S.touchpad || s.brightness !== S.brightness)) {
         S.touchpad = s.touchpad;
         S.brightness = s.brightness;
