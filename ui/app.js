@@ -11,7 +11,7 @@
         precise: false, holdPointer: true, requireKey: 'none', hud: true, hudPosition: 'bottom',
         accent: 'ember', autostart: false,
       },
-      version: '0.2.1', brightness: true, touchpad: true,
+      version: '0.2.1', brightness: true, touchpad: !new URLSearchParams(location.search).has('nopad'),
       plugins: [
         { id: 'browser', name: 'Browser', version: '1.0.0', author: 'S3DLAB INNOVATION', description: 'Zoom, go back and forward, and manage tabs in any browser.',
           actions: [
@@ -143,8 +143,21 @@
         chip.innerHTML = on ? `${icon(o.icon)}${esc(o.name)}` : `${icon('none')}Unused`;
       }
     }
+    paintTouchpad();
     renderView();
     accentCache = null;
+  }
+
+  /** Shows or hides the "No touchpad found" message on the pad. */
+  function paintTouchpad() {
+    const none = !S.touchpad;
+    document.body.classList.toggle('nopad-mode', none);
+    const box = $('#nopad');
+    box.hidden = !none;
+    if (none && !box.dataset.ready) {
+      box.querySelector('.nopad-ic').innerHTML = icon('touchpad');
+      box.dataset.ready = '1';
+    }
   }
 
   function renderView() {
@@ -416,7 +429,9 @@
     const hint = $('#hint');
     const msg = live
       ? `${touches.length || 'No'} finger${touches.length === 1 ? '' : 's'} on the pad`
-      : everTouched
+      : !S.touchpad
+        ? 'Waiting for a touchpad…'
+        : everTouched
         ? 'Showing what this edge does'
         : 'Put a finger on your touchpad. Sill shows it here.';
     if (hint.dataset.msg !== msg) {
@@ -441,6 +456,13 @@
       everTouched = true;
     });
     await listen('gesture', (e) => flash(e.payload.target));
+    // A touchpad was plugged in or removed.
+    await listen('touchpad', (e) => {
+      S.touchpad = e.payload;
+      if (!S.touchpad) touches = [];
+      paintTouchpad();
+      if (tab === 'system') renderView();
+    });
     await listen('config', (e) => {
       S.config = e.payload;
       paint();
@@ -450,6 +472,7 @@
       if (s && (s.touchpad !== S.touchpad || s.brightness !== S.brightness)) {
         S.touchpad = s.touchpad;
         S.brightness = s.brightness;
+        paintTouchpad();
         if (tab === 'system') renderView();
       }
     }, 4000);

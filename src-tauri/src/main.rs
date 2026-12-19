@@ -25,7 +25,8 @@ pub struct Shared {
     pub cfg: RwLock<Config>,
     /// The settings window is open and wants live touch data.
     pub mirror: AtomicBool,
-    /// A touchpad frame has been received at least once.
+    /// A Precision Touchpad is connected. Kept up to date as touchpads are
+    /// plugged in and removed.
     pub touchpad: AtomicBool,
     pub brightness: Arc<brightness::Brightness>,
     pub hud: hud::Hud,
@@ -56,6 +57,26 @@ impl Shared {
     }
 }
 
+/// Called when a touchpad is connected or removed. Tells the settings window,
+/// updates the tray tooltip and, when one arrives, shows a short notice.
+pub fn touchpad_changed(shared: &Shared, now: bool) {
+    let before = shared.touchpad.swap(now, Ordering::Relaxed);
+    if before == now {
+        return;
+    }
+    let _ = shared.app.emit_to("main", "touchpad", now);
+    set_tray_tooltip(&shared.app, now);
+    if now {
+        actions::notice(shared, &shared.config(), "touchpad", "Touchpad ready");
+    }
+}
+
+fn set_tray_tooltip(app: &AppHandle, touchpad: bool) {
+    if let Some(tray) = app.tray_by_id("sill") {
+        let _ = tray.set_tooltip(Some(if touchpad { "Sill" } else { "Sill · No touchpad found" }));
+    }
+}
+
 type S<'a> = State<'a, Arc<Shared>>;
 
 #[tauri::command]
@@ -64,7 +85,7 @@ fn get_state(shared: S) -> Value {
         "config": shared.config(),
         "version": env!("CARGO_PKG_VERSION"),
         "brightness": shared.brightness.supported(),
-        "touchpad": touchpad::present() || shared.touchpad.load(Ordering::Relaxed),
+        "touchpad": shared.touchpad.load(Ordering::Relaxed),
         "autostart": system::autostart_enabled(),
         "plugins": shared.plugins.read().map(|p| p.clone()).unwrap_or_default(),
     })
@@ -166,7 +187,7 @@ fn build_tray(app: &tauri::App, shared: &Arc<Shared>) -> tauri::Result<()> {
     }
 
     let mut tray = TrayIconBuilder::with_id("sill")
-        .tooltip("Sill")
+        .tooltip(if shared.touchpad.load(Ordering::Relaxed) { "Sill" } else { "Sill · No touchpad found" })
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id.as_ref() {
@@ -208,7 +229,7 @@ fn main() {
                 app: app.handle().clone(),
                 cfg: RwLock::new(cfg),
                 mirror: AtomicBool::new(false),
-                touchpad: AtomicBool::new(false),
+                touchpad: AtomicBool::new(touchpad::present()),
                 brightness: brightness::Brightness::start(),
                 hud: hud::Hud::default(),
                 plugins: RwLock::new(plugins::load()),

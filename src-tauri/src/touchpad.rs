@@ -5,6 +5,10 @@
 //! even while Sill is in the background. Each HID report is decoded with the
 //! device's preparsed data into finger contacts, assembled into frames and
 //! handed to the gesture engine.
+//!
+//! RIDEV_DEVNOTIFY also reports touchpads being plugged in or removed, so a
+//! desktop PC without one simply waits, and starts working the moment one
+//! (for example a Bluetooth touchpad) is connected.
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -130,7 +134,7 @@ unsafe fn run(shared: Arc<Shared>) {
     let rid = [RAWINPUTDEVICE {
         usUsagePage: PAGE_DIGITIZER,
         usUsage: USAGE_TOUCHPAD,
-        dwFlags: RIDEV_INPUTSINK,
+        dwFlags: RIDEV_INPUTSINK | RIDEV_DEVNOTIFY,
         hwndTarget: hwnd,
     }];
     if let Err(e) = RegisterRawInputDevices(&rid, std::mem::size_of::<RAWINPUTDEVICE>() as u32) {
@@ -146,11 +150,15 @@ unsafe fn run(shared: Arc<Shared>) {
 }
 
 unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
-    if msg == WM_INPUT {
+    if msg == WM_INPUT || msg == WM_INPUT_DEVICE_CHANGE {
         READER.with(|r| {
             if let Ok(mut guard) = r.try_borrow_mut() {
                 if let Some(reader) = guard.as_mut() {
-                    reader.on_input(HRAWINPUT(lp.0 as _));
+                    if msg == WM_INPUT {
+                        reader.on_input(HRAWINPUT(lp.0 as _));
+                    } else {
+                        reader.on_device_change(wp.0 as u32, HANDLE(lp.0 as _));
+                    }
                 }
             }
         });
@@ -159,6 +167,21 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
 }
 
 impl Reader {
+    /// A touchpad was plugged in (GIDC_ARRIVAL) or removed (GIDC_REMOVAL).
+    fn on_device_change(&mut self, change: u32, device: HANDLE) {
+        let removed = change == GIDC_REMOVAL;
+        if removed {
+            self.devices.remove(&(device.0 as isize));
+            let mut outs = Vec::new();
+            self.engine.reset(&mut outs);
+            self.frame.clear();
+            self.expected = 0;
+            HOLD.store(false, Ordering::Relaxed);
+        }
+        let now = present_except(removed.then_some(device));
+        crate::touchpad_changed(&self.shared, now);
+    }
+
     unsafe fn on_input(&mut self, h: HRAWINPUT) {
         let header = std::mem::size_of::<RAWINPUTHEADER>() as u32;
         let mut size = 0u32;
@@ -223,7 +246,9 @@ impl Reader {
 
     fn process(&mut self, frame: &[Contact]) {
         LAST_FRAME_MS.store(now_ms(), Ordering::Relaxed);
-        self.shared.touchpad.store(true, Ordering::Relaxed);
+        if !self.shared.touchpad.load(Ordering::Relaxed) {
+            crate::touchpad_changed(&self.shared, true);
+        }
 
         let cfg = self.shared.cfg.read().map(|c| c.clone()).unwrap_or_default();
         let held = |vk: VIRTUAL_KEY| unsafe { GetAsyncKeyState(vk.0 as i32) } < 0;
@@ -389,6 +414,12 @@ fn norm(v: u32, (min, max): (i32, i32)) -> f32 {
 
 /// Is there a Precision Touchpad attached?
 pub fn present() -> bool {
+    present_except(None)
+}
+
+/// Like `present`, but ignores `skip`: a device that is being removed can
+/// still show up in the list while Windows tells us it is gone.
+fn present_except(skip: Option<HANDLE>) -> bool {
     unsafe {
         let mut count = 0u32;
         let sz = std::mem::size_of::<RAWINPUTDEVICELIST>() as u32;
@@ -401,7 +432,7 @@ pub fn present() -> bool {
         if got == u32::MAX {
             return false;
         }
-        list[..got as usize].iter().filter(|d| d.dwType == RIM_TYPEHID).any(|d| {
+        list[..got as usize].iter().filter(|d| d.dwType == RIM_TYPEHID && Some(d.hDevice) != skip).any(|d| {
             let mut info = RID_DEVICE_INFO { cbSize: std::mem::size_of::<RID_DEVICE_INFO>() as u32, ..Default::default() };
             let mut size = info.cbSize;
             GetRawInputDeviceInfoW(Some(d.hDevice), RIDI_DEVICEINFO, Some(&mut info as *mut _ as *mut c_void), &mut size)
