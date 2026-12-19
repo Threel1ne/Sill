@@ -18,7 +18,7 @@
     ProcessorArchitecture="x64" />
 
   <Properties>
-    <DisplayName>Sill</DisplayName>
+    <DisplayName>{{DISPLAY_NAME}}</DisplayName>
     <PublisherDisplayName>{{PUBLISHER_DISPLAY_NAME}}</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
     <Description>Turn your touchpad's edges into controls.</Description>
@@ -35,7 +35,7 @@
   <Applications>
     <Application Id="Sill" Executable="Sill.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
-        DisplayName="Sill"
+        DisplayName="{{DISPLAY_NAME}}"
         Description="Turn your touchpad's edges into controls."
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"

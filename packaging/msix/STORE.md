@@ -12,6 +12,19 @@ What runs differently inside the package (see `src-tauri/src/package.rs`):
   opens it.
 - Settings are kept in the package and removed when Sill is uninstalled.
 
+## Current listing
+
+| | |
+| --- | --- |
+| Store name | **Sill Touchpad** ("Sill" was taken) |
+| Store ID | `9N3Z40S87WP4`, <https://apps.microsoft.com/detail/9N3Z40S87WP4> |
+| Package identity name | `Threelines.SillTouchpad` |
+| Publisher | `CN=AA2DF930-22D2-4F55-A36B-1319E4AF8496` |
+| Publisher display name | `Threelines` |
+| First submission | v0.2.2.0, sent for certification on 2026-12-19 |
+
+Sections 1 and 2 are already done. For a new version, start at section 3.
+
 ## 1. Partner Center account (once)
 
 1. Go to <https://storedeveloper.microsoft.com> and sign up as an **individual** developer
@@ -24,8 +37,8 @@ What runs differently inside the package (see `src-tauri/src/package.rs`):
 
 ## 2. Reserve the name
 
-In Partner Center: **Apps and games > New product > MSIX or PWA app**, and reserve **Sill**.
-If it is taken, try **Sill: Touchpad Edges** or **Sill Touchpad**.
+In Partner Center: **Apps and games > New product > MSIX or PWA app**, and reserve the name.
+(Done: **Sill Touchpad**. The name must match `-DisplayName`, which defaults to it.)
 
 Then open **Product management > Product identity** and copy these three values:
 
@@ -41,7 +54,7 @@ Needs Rust and the Windows 10/11 SDK (`makeappx.exe`, `makepri.exe`).
 
 ```powershell
 cd packaging\msix
-.\build-msix.ps1 -IdentityName "<Name>" -Publisher "<Publisher>" -PublisherDisplayName "<PublisherDisplayName>"
+.\build-msix.ps1 -IdentityName "Threelines.SillTouchpad" -Publisher "CN=AA2DF930-22D2-4F55-A36B-1319E4AF8496" -PublisherDisplayName "Threelines"
 ```
 
 It writes `dist\Sill-<version>.msix`. The Store version is the app version plus `.0`
@@ -56,7 +69,10 @@ it prints (trust the test certificate once from an admin PowerShell, then double
 **Pricing and availability:** Free. All markets.
 
 **Properties**
-- Category: *Utilities + tools* (subcategory if offered: *Other*)
+- Category: *Utilities + tools*, secondary *Productivity*
+- Personal information: Partner Center only accepts **Yes** for full-trust apps (with No it
+  hides the privacy URL box and keeps the section incomplete). The privacy page states that
+  Sill collects nothing.
 - Privacy policy URL: `https://sill.s3dlab.com/privacy/`
 - Website: `https://sill.s3dlab.com/`
 - Support contact: `https://github.com/Threel1ne/Sill/issues`
@@ -89,7 +105,7 @@ location, so it should come out as suitable for everyone.
   >
   > Needs a Windows Precision Touchpad (most laptops from the last several years).
 
-- *What's new in this version:* First Store release.
+- *What's new in this version:* leave blank on the first submission; describe changes in later ones.
 - *Product features* (one per line):
   - Slide the right edge for volume, the left edge for brightness
   - Swipe the bottom edge for next and previous track
@@ -99,24 +115,46 @@ location, so it should come out as suitable for everyone.
   - Plugins add your own actions
   - Free, open source, no tracking
 - *Short description:* Turn your touchpad's edges into volume and brightness sliders.
-- *Search terms* (max 7): touchpad, trackpad, volume, brightness, gestures, media keys, laptop
-- *Screenshots:* at least one, 1366×768 or larger. `promo/sill-settings-window.png`
-  (1920×1280) works. Add a screenshot of the volume overlay over your desktop if you can.
+- *Keywords* (max 7): touchpad, trackpad, volume control, brightness, edge gestures, media controls, laptop
+- *Developed by:* S3DLAB INNOVATION. *Copyright:* Copyright (c) 2026 S3DLAB INNOVATION. MIT License.
+- *Screenshots:* 1366×768 or larger. The listing uses `promo/sill-settings-window.png` plus the
+  six 1920×1080 shots in `promo/store/` (both folders sit next to this repo): volume overlay,
+  corner actions, Feel, Look, Plugins and System.
 - *Store logos:* optional; the package icons are used if you skip them.
 
 **Submission options > Restricted capabilities.** Sill declares `runFullTrust`. If asked why:
 
-> Sill is a desktop (Win32) app packaged with MSIX. It needs full trust to read the Precision
-> Touchpad through the Raw Input API, to watch mouse clicks near the touchpad edges, and to set
-> the system volume and display brightness. It makes no network connections and collects no
-> data.
+> Sill is a desktop utility built with Rust (Tauri) and packaged as a full-trust Win32 app. It
+> needs runFullTrust because its core features use standard Win32 APIs that are not available
+> to sandboxed apps:
+>
+> - Raw Input (RegisterRawInputDevices with RIDEV_INPUTSINK) to read finger positions from the
+>   Windows Precision Touchpad while other apps are in focus.
+> - Core Audio (IAudioEndpointVolume) to change the system volume and mute.
+> - WMI (WmiMonitorBrightnessMethods) and DDC/CI (SetMonitorBrightness) to change screen
+>   brightness on laptop panels and external monitors.
+> - SendInput to send media keys and shortcuts such as Task view.
+> - A tray icon and a small always-on-top overlay window that shows the current level.
+>
+> Sill does not collect or transmit any data and makes no network connections; its settings
+> stay on the PC. Source code: https://github.com/Threel1ne/Sill
 
-**Notes for certification:**
+**Notes for certification** (Partner Center: *Supplemental info > Additional Testing Information*):
 
-> Sill runs in the system tray (bottom-right, near the clock) and opens its settings window on
-> launch. Its gestures need a Precision Touchpad: slide one finger up and down along the right
-> edge of the touchpad to change the volume. Without a touchpad the settings window still works
-> and shows the live touchpad preview.
+> No account or sign-in is needed. Sill opens its settings window on first launch and keeps
+> running in the system tray (bottom-right, near the clock); click the tray icon to reopen
+> settings.
+>
+> The gestures need a Windows Precision Touchpad (most laptops). To test: slide one finger up
+> and down along the right edge of the touchpad to change the volume, along the left edge for
+> brightness, and swipe along the bottom edge for next/previous track. Normal two-finger
+> scrolling and taps keep working.
+>
+> On a PC without a touchpad, the settings window still opens and shows a "No touchpad found"
+> message; all settings can still be changed, and Sill starts working as soon as a touchpad is
+> connected.
+>
+> The "Start with Windows" option uses the package's StartupTask (TaskId SillStartup).
 
 ## 5. After it's live
 

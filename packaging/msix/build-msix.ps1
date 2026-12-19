@@ -17,7 +17,7 @@
   package to the Store.
 
 .EXAMPLE
-  .\build-msix.ps1 -IdentityName "12345S3DLABINNOVATION.Sill" -Publisher "CN=ABCD1234-..." -PublisherDisplayName "S3DLAB INNOVATION"
+  .\build-msix.ps1 -IdentityName "Threelines.SillTouchpad" -Publisher "CN=AA2DF930-22D2-4F55-A36B-1319E4AF8496" -PublisherDisplayName "Threelines"
 
 .EXAMPLE
   .\build-msix.ps1 -TestSign
@@ -26,6 +26,8 @@ param(
   [string]$IdentityName = "S3DLABINNOVATION.Sill",
   [string]$Publisher = "CN=S3DLAB INNOVATION",
   [string]$PublisherDisplayName = "S3DLAB INNOVATION",
+  # Must be the name reserved in Partner Center ("Sill" was taken, so the Store name is "Sill Touchpad").
+  [string]$DisplayName = "Sill Touchpad",
   [string]$OutDir = "",
   [switch]$SkipBuild,
   [switch]$TestSign
@@ -73,6 +75,7 @@ $manifest = (Get-Content (Join-Path $here "AppxManifest.xml") -Raw).
   Replace("{{IDENTITY_NAME}}", (& $esc $IdentityName)).
   Replace("{{PUBLISHER}}", (& $esc $Publisher)).
   Replace("{{PUBLISHER_DISPLAY_NAME}}", (& $esc $PublisherDisplayName)).
+  Replace("{{DISPLAY_NAME}}", (& $esc $DisplayName)).
   Replace("{{VERSION}}", $version)
 [IO.File]::WriteAllText((Join-Path $stage "AppxManifest.xml"), $manifest, (New-Object Text.UTF8Encoding $false))
 
