@@ -11,7 +11,7 @@
         precise: false, holdPointer: true, requireKey: 'none', hud: true, hudPosition: 'bottom',
         accent: 'ember', autostart: false,
       },
-      version: '0.2.2', brightness: true, touchpad: !new URLSearchParams(location.search).has('nopad'),
+      version: '0.2.3', brightness: true, touchpad: !new URLSearchParams(location.search).has('nopad'),
       plugins: [
         { id: 'browser', name: 'Browser', version: '1.0.0', author: 'S3DLAB INNOVATION', description: 'Zoom, go back and forward, and manage tabs in any browser.',
           actions: [
