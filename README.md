@@ -117,6 +117,15 @@ Settings live in `%APPDATA%\Sill\config.json`, plugins in `%APPDATA%\Sill\plugin
 - The first tap of a corner double-tap is also a normal click.
 - Brightness needs a laptop panel or a DDC/CI-capable monitor.
 
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+- Committers and reviewers: [Threel1ne](https://github.com/Threel1ne)
+- Approvers: [Threel1ne](https://github.com/Threel1ne)
+
+`Sill.exe` is built from this repository by [GitHub Actions](.github/workflows/release.yml), and each release is approved by hand before it is signed. Privacy: this program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it ([privacy policy](https://sill.s3dlab.com/privacy/)). Full policy: [sill.s3dlab.com/code-signing](https://sill.s3dlab.com/code-signing/).
+
 ## Contributing
 
 Pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).

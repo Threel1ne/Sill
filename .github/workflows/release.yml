@@ -1,0 +1,106 @@
+# Builds Sill.exe from source on GitHub's own Windows machines, so every
+# released binary can be traced back to a commit (SignPath requires this).
+#
+# - Run it by hand (Actions → Release → Run workflow) to test a build: the exe
+#   is kept as a workflow artifact and no release is made.
+# - Push a tag like v0.2.4 to build, sign (once SignPath is set up) and open a
+#   draft release with Sill.exe attached. Check the draft, then publish it.
+#
+# Signing turns on when the repository has the secret SIGNPATH_API_TOKEN and
+# the variable SIGNPATH_ORGANIZATION_ID (Settings → Secrets and variables →
+# Actions). Until then the exe is released unsigned, as before.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      SIGNING: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the tag matches the app version
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $version = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          if ("v$version" -ne "${{ github.ref_name }}") {
+            throw "Tag ${{ github.ref_name }} does not match the version in tauri.conf.json ($version)."
+          }
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Build
+        working-directory: src-tauri
+        run: cargo build --release --locked
+
+      - name: Collect Sill.exe
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          Copy-Item src-tauri/target/release/sill.exe out/Sill.exe
+          (Get-FileHash out/Sill.exe -Algorithm SHA256).Hash
+
+      - name: Upload the unsigned build
+        id: unsigned
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sill-unsigned
+          path: out/Sill.exe
+          if-no-files-found: error
+
+      - name: Sign with SignPath
+        if: env.SIGNING == 'true'
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: sill
+          signing-policy-slug: ${{ startsWith(github.ref, 'refs/tags/v') && 'release-signing' || 'test-signing' }}
+          artifact-configuration-slug: initial
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+
+      - name: Use the signed exe
+        if: env.SIGNING == 'true'
+        shell: pwsh
+        run: |
+          Copy-Item signed/Sill.exe out/Sill.exe -Force
+          $sig = Get-AuthenticodeSignature out/Sill.exe
+          if ($sig.Status -ne 'Valid') { throw "Signature check failed: $($sig.StatusMessage)" }
+          $sig.SignerCertificate.Subject
+
+      - name: Upload the final build
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sill
+          path: out/Sill.exe
+          if-no-files-found: error
+
+      - name: Open a draft release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $hash = (Get-FileHash out/Sill.exe -Algorithm SHA256).Hash
+          $notes = "Built by GitHub Actions from ${{ github.sha }}.`n`nSHA256 of Sill.exe: ``$hash``"
+          gh release create "${{ github.ref_name }}" out/Sill.exe --draft --title "Sill ${{ github.ref_name }}" --notes $notes

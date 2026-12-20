@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SignPath artifact configuration for Sill. Paste this into the SignPath project
+  (Artifact configurations → "initial"). The GitHub Actions artifact is a zip
+  that holds Sill.exe; only that exe is signed, and only if its file metadata
+  says it is Sill.
+-->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <zip-file>
+    <pe-file path="Sill.exe" product-name="Sill">
+      <authenticode-sign />
+    </pe-file>
+  </zip-file>
+</artifact-configuration>
